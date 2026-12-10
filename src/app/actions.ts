@@ -49,3 +49,35 @@ export async function placeOrder(
   refresh();
   return { message: 'สั่งซื้อแล้ว' };
 }
+
+/** The token cookie is httpOnly, so the browser asks for a short-lived socket ticket. */
+export async function getSocketTicket(): Promise<string | null> {
+  const res = await api('/realtime/ticket', { method: 'POST' });
+  if (!res.ok) return null;
+  return ((await res.json()) as { ticket: string }).ticket;
+}
+
+export type ChatState = { message: string; draft: string } | null;
+
+export async function sendMessage(
+  customerId: number | undefined,
+  _state: ChatState,
+  formData: FormData,
+): Promise<ChatState> {
+  const body = String(formData.get('body') ?? '');
+  const res = await api('/chat/messages', {
+    method: 'POST',
+    body: JSON.stringify({ body, customerId }),
+  });
+  if (res.status === 401) redirect('/login');
+  if (!res.ok) return { message: 'ส่งข้อความไม่สำเร็จ', draft: body };
+
+  refresh();
+  return null;
+}
+
+export async function markNotificationsRead() {
+  const res = await api('/notifications/read-all', { method: 'POST' });
+  if (res.status === 401) redirect('/login');
+  refresh();
+}

@@ -14,6 +14,7 @@ service at `API_URL`. The contract is in the API repo, `docs/api-contract.md`.
 
 - Server Components by default; `"use client"` only for interactivity.
 - Call the API from the server only, through `src/lib/api.ts`; mutations are Server Actions.
+  The one exception is `src/app/realtime.tsx`, which opens a receive-only socket with a short-lived ticket.
 - With Cache Components, anything reading cookies or `searchParams` sits inside `<Suspense>`.
 - Money arrives as an integer in satang.
 - UI text is Thai. Conventional Commits.
